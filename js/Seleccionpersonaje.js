@@ -5,8 +5,8 @@ class Seleccionpersonaje extends Phaser.Scene {
 
     preload() {
         this.load.image('background', 'assets/sky.webp');
-        this.load.image('character1', 'assets/caminarp1/Parado.webp');
-        this.load.image('character2', 'assets/caminarp2/Parado.webp');
+        CharacterAssets.preload(this, 'p1');
+        CharacterAssets.preload(this, 'p2');
     }
 
     create() {
@@ -44,13 +44,15 @@ class Seleccionpersonaje extends Phaser.Scene {
             fontStyle: 'italic'
         }).setOrigin(0.5);
 
-        this.character1 = this.add.image(250, 440, 'character1')
+        this.character1 = this.add.image(250, 440, 'char_p1', 'Parado')
             .setInteractive({ draggable: true, useHandCursor: true })
+            .setData('charId', 'character1')
             .setData('homeX', 250)
             .setData('homeY', 440);
 
-        this.character2 = this.add.image(550, 440, 'character2')
+        this.character2 = this.add.image(550, 440, 'char_p2', 'Parado')
             .setInteractive({ draggable: true, useHandCursor: true })
+            .setData('charId', 'character2')
             .setData('homeX', 550)
             .setData('homeY', 440);
 
@@ -69,7 +71,7 @@ class Seleccionpersonaje extends Phaser.Scene {
         const selectCharacter = (chosen) => {
             const other = chosen === this.character1 ? this.character2 : this.character1;
 
-            globalData.selectedCharacter = chosen.texture.key;
+            globalData.selectedCharacter = chosen.getData('charId');
             this.emptyBoxText.setVisible(false);
 
             chosen.setPosition(400, 300).setScale(1.15).setAlpha(1).setDepth(10);
@@ -104,7 +106,7 @@ class Seleccionpersonaje extends Phaser.Scene {
 
             if (!dragMoved || droppedInside) {
                 selectCharacter(gameObject);
-            } else if (globalData.selectedCharacter === gameObject.texture.key) {
+            } else if (globalData.selectedCharacter === gameObject.getData('charId')) {
                 selectCharacter(gameObject);
             } else {
                 gameObject.setPosition(gameObject.getData('homeX'), gameObject.getData('homeY'))

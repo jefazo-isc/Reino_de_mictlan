@@ -181,8 +181,31 @@ body.mobile-mode .touch-btn:active {
 }
 
 body.mobile-mode .touch-attack {
+    position: relative;
+    overflow: hidden;
     border-color: #ff6a33;
     color: #ffd5a6;
+}
+
+body.mobile-mode .touch-attack.is-cooldown {
+    opacity: 0.6;
+    border-color: #8c4a32;
+    filter: grayscale(0.45);
+}
+
+body.mobile-mode .touch-attack.is-cooldown::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(251, 197, 78, 0.38);
+    transform-origin: bottom center;
+    animation: attack-cooldown var(--attack-cooldown, 1000ms) linear forwards;
+    pointer-events: none;
+}
+
+@keyframes attack-cooldown {
+    from { transform: scaleY(1); }
+    to { transform: scaleY(0); }
 }
 
 body.mobile-mode .touch-fullscreen-btn {

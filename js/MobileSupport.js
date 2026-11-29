@@ -26,6 +26,7 @@
     const pointerMap = new Map();
     let controlsInitialized = false;
     let aliasCleanup = null;
+    let attackCooldownTimer = null;
 
     function syncControlFlags() {
         const active = new Set(pointerMap.values());
@@ -179,10 +180,46 @@
 
     function hideControls() {
         resetControls();
+        resetAttackCooldown();
         if (!isMobile) return;
         const controlsEl = document.getElementById('mobile-controls');
         if (controlsEl) {
             controlsEl.hidden = true;
+        }
+    }
+
+    function startAttackCooldown(durationMs) {
+        if (!isMobile) return;
+        const attackBtn = document.getElementById('btn-mobile-attack');
+        if (!attackBtn) return;
+
+        const ms = durationMs || 1000;
+        if (attackCooldownTimer) {
+            window.clearTimeout(attackCooldownTimer);
+            attackCooldownTimer = null;
+        }
+        attackBtn.classList.remove('is-cooldown');
+        attackBtn.style.setProperty('--attack-cooldown', `${ms}ms`);
+        void attackBtn.offsetWidth;
+        attackBtn.classList.add('is-cooldown');
+        attackBtn.setAttribute('aria-disabled', 'true');
+
+        attackCooldownTimer = window.setTimeout(() => {
+            attackCooldownTimer = null;
+            attackBtn.classList.remove('is-cooldown');
+            attackBtn.removeAttribute('aria-disabled');
+        }, ms);
+    }
+
+    function resetAttackCooldown() {
+        if (attackCooldownTimer) {
+            window.clearTimeout(attackCooldownTimer);
+            attackCooldownTimer = null;
+        }
+        const attackBtn = document.getElementById('btn-mobile-attack');
+        if (attackBtn) {
+            attackBtn.classList.remove('is-cooldown');
+            attackBtn.removeAttribute('aria-disabled');
         }
     }
 
@@ -283,6 +320,8 @@
         showAliasInput,
         hideAliasInput,
         bindScaleRefresh,
-        vibrate
+        vibrate,
+        startAttackCooldown,
+        resetAttackCooldown
     };
 })(window);

@@ -90,7 +90,7 @@ class Puente extends Phaser.Scene {
     }
 
     setupPlayer() {
-        this.player = this.physics.add.sprite(100, 450, this.charKeys.parado);
+        this.player = this.physics.add.sprite(100, 450, this.charKeys.atlasKey, this.charKeys.parado);
         this.player.setCollideWorldBounds(true);
         this.cursors = this.input.keyboard.createCursorKeys();
         this.currentFrame = 1;
@@ -200,7 +200,7 @@ class Puente extends Phaser.Scene {
             else this.animateJump('jumpRight');
         } else {
             this.player.setVelocityX(0);
-            if (isGrounded) this.player.setTexture(this.charKeys.parado);
+            if (isGrounded) this.player.setFrame(this.charKeys.parado);
         }
 
         if (jumpPressed) {
@@ -214,12 +214,12 @@ class Puente extends Phaser.Scene {
         this.currentFrame = (this.currentFrame >= endFrame || this.currentFrame < startFrame)
             ? startFrame
             : this.currentFrame + 1;
-        this.player.setTexture(this.charKeys.walk(this.currentFrame));
+        this.player.setFrame(this.charKeys.walk(this.currentFrame));
     }
 
     animateJump(directionKey) {
         this.jumpFrame = (this.jumpFrame % 9) + 1;
-        this.player.setTexture(this.charKeys[directionKey](this.jumpFrame));
+        this.player.setFrame(this.charKeys[directionKey](this.jumpFrame));
     }
 
     hitLanza(player, lanza) {

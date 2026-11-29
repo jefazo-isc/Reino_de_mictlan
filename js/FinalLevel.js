@@ -144,7 +144,7 @@ class FinalLevel extends Phaser.Scene {
     }
 
     setupPlayer() {
-        this.player = this.physics.add.sprite(100, 450, this.characterConfig.idleFrame);
+        this.player = this.physics.add.sprite(100, 450, this.charKeys.atlasKey, this.characterConfig.idleFrame);
         this.player.setCollideWorldBounds(true);
         this.cursors = this.input.keyboard.createCursorKeys();
     }
@@ -431,7 +431,7 @@ class FinalLevel extends Phaser.Scene {
 
         if (this.frameDelay % 5 === 0) {
             this.currentFrame = Phaser.Math.Wrap(this.currentFrame + 1, frames.start, frames.end + 1);
-            this.player.setTexture(this.charKeys.walk(this.currentFrame));
+            this.player.setFrame(this.charKeys.walk(this.currentFrame));
         }
         this.frameDelay++;
     }
@@ -441,7 +441,7 @@ class FinalLevel extends Phaser.Scene {
 
         if (this.frameDelay % 5 === 0) {
             this.jumpFrame = Phaser.Math.Wrap(this.jumpFrame + 1, 1, 10);
-            this.player.setTexture(this.charKeys[method](this.jumpFrame));
+            this.player.setFrame(this.charKeys[method](this.jumpFrame));
         }
         this.frameDelay++;
     }
@@ -462,6 +462,7 @@ class FinalLevel extends Phaser.Scene {
         bomb.setBounce(0.3);
 
         this.canThrow = false;
+        MobileSupport.startAttackCooldown(1000);
         this.time.delayedCall(1000, () => {
             if (this.scene.isActive()) this.canThrow = true;
         });
@@ -534,7 +535,7 @@ class FinalLevel extends Phaser.Scene {
             this.isFacingLeft = false;
         } else {
             this.player.setFlipX(false);
-            this.player.setTexture(this.characterConfig.idleFrame);
+            this.player.setFrame(this.characterConfig.idleFrame);
         }
 
         if (jumpInput && isGrounded) {

@@ -130,7 +130,7 @@ class Level1 extends Phaser.Scene {
 
     setupPlayer() {
         const neutralFrame = this.characterPrefix === 'p1' ? this.charKeys.walk(1) : this.charKeys.walk(13);
-        this.player = this.physics.add.sprite(100, 450, neutralFrame);
+        this.player = this.physics.add.sprite(100, 450, this.charKeys.atlasKey, neutralFrame);
         this.player.setCollideWorldBounds(true);
         this.cursors = this.input.keyboard.createCursorKeys();
         this.currentFrame = this.characterPrefix === 'p1' ? 1 : 13;
@@ -194,7 +194,7 @@ class Level1 extends Phaser.Scene {
             else this.animateJump('jumpRight');
         } else {
             this.player.setVelocityX(0);
-            if (isGrounded) this.player.setTexture(this.charKeys.parado);
+            if (isGrounded) this.player.setFrame(this.charKeys.parado);
         }
 
         if (isJumping) {
@@ -208,12 +208,12 @@ class Level1 extends Phaser.Scene {
         this.currentFrame = (this.currentFrame >= endFrame || this.currentFrame < startFrame)
             ? startFrame
             : this.currentFrame + 1;
-        this.player.setTexture(this.charKeys.walk(this.currentFrame));
+        this.player.setFrame(this.charKeys.walk(this.currentFrame));
     }
 
     animateJump(directionKey) {
         this.jumpFrame = (this.jumpFrame % 9) + 1;
-        this.player.setTexture(this.charKeys[directionKey](this.jumpFrame));
+        this.player.setFrame(this.charKeys[directionKey](this.jumpFrame));
     }
 
     collectStar(player, star) {

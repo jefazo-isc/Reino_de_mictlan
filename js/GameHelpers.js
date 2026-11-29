@@ -115,27 +115,34 @@
             if (this.unlockBound) return;
             this.unlockBound = true;
 
-            const tryResume = () => {
+            const tryStart = () => {
+                this.unlockBound = false;
                 if (scene.sound && scene.sound.context && scene.sound.context.state === 'suspended') {
                     scene.sound.context.resume().catch(() => {});
                 }
                 const sound = scene.sound && scene.sound.get('musicaFondo');
-                if (sound && global.globalData && global.globalData.musica && !sound.isPlaying) {
+                if (sound && global.globalData && global.globalData.musica && !sound.isPlaying && !scene.sound.locked) {
                     try {
                         sound.play();
                     } catch (_) {}
                 }
             };
 
-            window.addEventListener('pointerdown', tryResume, { once: true, passive: true });
-            window.addEventListener('keydown', tryResume, { once: true, passive: true });
+            if (scene.sound && scene.sound.once) {
+                scene.sound.once('unlocked', tryStart);
+            }
+            window.addEventListener('pointerdown', tryStart, { once: true, passive: true });
+            window.addEventListener('keydown', tryStart, { once: true, passive: true });
         },
 
         ensurePlaying(scene) {
             const sound = this._getSound(scene);
             if (!sound) return null;
 
-            this._bindUnlock(scene);
+            if (scene.sound && scene.sound.locked) {
+                this._bindUnlock(scene);
+                return sound;
+            }
 
             if (global.globalData.musica) {
                 if (!sound.isPlaying) {
@@ -389,36 +396,26 @@
             return global.globalData.selectedCharacter === 'character1' ? 'p1' : 'p2';
         },
 
+        getAtlasKey(prefix) {
+            const p = prefix || this.getPrefix();
+            return `char_${p}`;
+        },
+
         preload(scene, prefix) {
             const p = prefix || this.getPrefix();
-            const keys = {
-                parado: `${p}_parado`,
-                walk: (i) => `${p}_caminar${i}`,
-                jumpLeft: (i) => `${p}_saltoi${i}`,
-                jumpRight: (i) => `${p}_saltod${i}`
+            const atlasKey = this.getAtlasKey(p);
+
+            if (!scene.textures.exists(atlasKey)) {
+                scene.load.atlas(atlasKey, `assets/atlas/char_${p}.webp`, `assets/atlas/char_${p}.json`);
+            }
+
+            return {
+                atlasKey,
+                parado: 'Parado',
+                walk: (i) => `caminar${i}`,
+                jumpLeft: (i) => `saltoi${i}`,
+                jumpRight: (i) => `saltod${i}`
             };
-
-            if (!scene.textures.exists(keys.parado)) {
-                scene.load.image(keys.parado, `assets/caminar${p}/Parado.webp`);
-            }
-            for (let i = 1; i <= 24; i++) {
-                const walkKey = keys.walk(i);
-                if (!scene.textures.exists(walkKey)) {
-                    scene.load.image(walkKey, `assets/caminar${p}/caminar(${i}).webp`);
-                }
-            }
-            for (let i = 1; i <= 9; i++) {
-                const leftKey = keys.jumpLeft(i);
-                const rightKey = keys.jumpRight(i);
-                if (!scene.textures.exists(leftKey)) {
-                    scene.load.image(leftKey, `assets/jump${p}/saltoi(${i}).webp`);
-                }
-                if (!scene.textures.exists(rightKey)) {
-                    scene.load.image(rightKey, `assets/jump${p}/saltod(${i}).webp`);
-                }
-            }
-
-            return keys;
         }
     };
 

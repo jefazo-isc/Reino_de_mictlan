@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mictlan-pwa-v1';
+const CACHE_NAME = 'mictlan-pwa-v2';
 
 const CORE_ASSETS = [
     './',
@@ -32,6 +32,10 @@ const CORE_ASSETS = [
     'js/Vidas.js',
     'js/config.js',
     'assets/sky.webp',
+    'assets/atlas/char_p1.webp',
+    'assets/atlas/char_p1.json',
+    'assets/atlas/char_p2.webp',
+    'assets/atlas/char_p2.json',
     'assets/sonido/menuMusica.mp3'
 ];
 
