@@ -129,12 +129,11 @@ class Level1 extends Phaser.Scene {
     }
 
     setupPlayer() {
-        const neutralFrame = this.characterPrefix === 'p1' ? this.charKeys.walk(1) : this.charKeys.walk(13);
-        this.player = this.physics.add.sprite(100, 450, this.charKeys.atlasKey, neutralFrame);
+        this.charAnims = CharacterAssets.createAnimations(this, this.characterPrefix);
+        this.player = this.physics.add.sprite(100, 450, this.charKeys.atlasKey, this.charKeys.parado);
         this.player.setCollideWorldBounds(true);
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.currentFrame = this.characterPrefix === 'p1' ? 1 : 13;
-        this.jumpFrame = 0;
+        this.isFacingLeft = false;
     }
 
     setupStars() {
@@ -179,41 +178,49 @@ class Level1 extends Phaser.Scene {
         if (this.gameOver || this.isPaused || !this.player || !this.player.body) return;
 
         const touch = MobileSupport.state;
-        const isGrounded = this.player.body.touching.down;
+        const isGrounded = this.player.body.touching.down || this.player.body.blocked.down;
         const isMovingLeft = this.cursors.left.isDown || touch.left;
         const isMovingRight = this.cursors.right.isDown || touch.right;
         const isJumping = (this.cursors.up.isDown || touch.jump) && isGrounded;
 
         if (isMovingLeft) {
             this.player.setVelocityX(-160);
-            if (isGrounded) this.animateWalk(1, 12);
-            else this.animateJump('jumpLeft');
+            this.isFacingLeft = true;
+            if (isGrounded) this.animateWalk('left');
+            else this.animateJump('left');
         } else if (isMovingRight) {
             this.player.setVelocityX(160);
-            if (isGrounded) this.animateWalk(13, 24);
-            else this.animateJump('jumpRight');
+            this.isFacingLeft = false;
+            if (isGrounded) this.animateWalk('right');
+            else this.animateJump('right');
         } else {
             this.player.setVelocityX(0);
-            if (isGrounded) this.player.setFrame(this.charKeys.parado);
+            if (isGrounded) {
+                this.player.anims.stop();
+                this.player.setFrame(this.charKeys.parado);
+            } else {
+                this.animateJump(this.isFacingLeft ? 'left' : 'right');
+            }
         }
 
         if (isJumping) {
             this.player.setVelocityY(-330);
-            if (isMovingRight) this.animateJump('jumpRight');
-            else if (isMovingLeft) this.animateJump('jumpLeft');
+            this.animateJump(this.isFacingLeft ? 'left' : 'right');
         }
     }
 
-    animateWalk(startFrame, endFrame) {
-        this.currentFrame = (this.currentFrame >= endFrame || this.currentFrame < startFrame)
-            ? startFrame
-            : this.currentFrame + 1;
-        this.player.setFrame(this.charKeys.walk(this.currentFrame));
+    animateWalk(direction) {
+        const key = (direction === 'left' || direction === 1)
+            ? this.charAnims.walkLeft
+            : this.charAnims.walkRight;
+        this.player.anims.play(key, true);
     }
 
-    animateJump(directionKey) {
-        this.jumpFrame = (this.jumpFrame % 9) + 1;
-        this.player.setFrame(this.charKeys[directionKey](this.jumpFrame));
+    animateJump(direction) {
+        const key = (direction === 'left' || direction === 'jumpLeft')
+            ? this.charAnims.jumpLeft
+            : this.charAnims.jumpRight;
+        this.player.anims.play(key, true);
     }
 
     collectStar(player, star) {

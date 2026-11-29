@@ -56,12 +56,20 @@ class FinalLevel extends Phaser.Scene {
         this.canThrow = true;
         this.isFacingLeft = false;
         this.isPowerUpActive = false;
+        this.powerUpRemainingMs = 0;
         this.isInvincible = false;
+        this.bossBaseX = 400;
+        this.bossOscPhase = 0;
+        this.bossOscAmp = 0;
+        this.maxEnemyBombs = 8;
+        this.maxPowerups = 2;
+
+        this.charAnims = CharacterAssets.createAnimations(this, this.characterPrefix);
 
         this.characterConfig = {
-            idleFrame: this.characterPrefix === 'p1' ? this.charKeys.walk(1) : this.charKeys.walk(24),
+            idleFrame: this.charKeys.parado,
             walkFrames: {
-                left: { start: 13, end: 24 },
+                left: { start: 1, end: 12 },
                 right: { start: 13, end: 24 }
             },
             jumpFrames: {
@@ -71,10 +79,6 @@ class FinalLevel extends Phaser.Scene {
         };
 
         this.score = globalData.score || 0;
-        this.currentFrame = 13;
-        this.jumpFrame = 0;
-        this.frameDelay = 0;
-        this.lastDirection = '';
         this.playerBombs = this.physics.add.group();
         this.powerups = this.physics.add.group();
         this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
@@ -115,7 +119,7 @@ class FinalLevel extends Phaser.Scene {
 
     setupPlatforms() {
         this.platforms = this.physics.add.staticGroup();
-        this.platforms.create(100, 595, 'final_ground').setScale(3).refreshBody();
+        this.platforms.create(400, 595, 'final_ground').setDisplaySize(800, 13).refreshBody();
 
         this.movingPlatforms = this.physics.add.group({
             allowGravity: false,
@@ -123,41 +127,75 @@ class FinalLevel extends Phaser.Scene {
         });
 
         const platformData = [
-            { x: 1100, y: 100, key: 'final_ground', scaleX: 1, moveX: 0, moveY: 510 },
-            { x: 250, y: 355, key: 'final_ground2', scaleX: 0.8, moveX: 100, moveY: 0 }
+            { x: 660, y: 470, key: 'final_ground', scaleX: 0.22, scaleY: 1.2, moveX: 0, moveY: -160, duration: 4500 },
+            { x: 170, y: 455, key: 'final_ground2', scaleX: 0.24, scaleY: 1.2, moveX: 160, moveY: 0, duration: 4500 }
         ];
 
         platformData.forEach((data) => {
             const platform = this.movingPlatforms.create(data.x, data.y, data.key);
-            platform.setScale(data.scaleX, 1).setImmovable(true);
+            platform.setScale(data.scaleX, data.scaleY).setImmovable(true);
+            platform.body.updateFromGameObject();
+            platform.body.reset(data.x, data.y);
+            platform.body.setDirectControl(true);
 
             this.tweens.add({
                 targets: platform,
                 x: platform.x + data.moveX,
                 y: platform.y + data.moveY,
                 ease: 'Linear',
-                duration: 13000,
+                duration: data.duration,
                 yoyo: true,
-                repeat: -1
+                repeat: -1,
+                onUpdate: () => {
+                    this.syncPowerupsOnPlatform(platform);
+                }
             });
         });
     }
 
+    syncPowerupsOnPlatform(platform) {
+        if (!this.powerups || !platform || !platform.active) return;
+        this.powerups.getChildren().forEach((powerup) => {
+            if (!powerup || !powerup.active) return;
+            if (powerup.getData('attachedPlatform') !== platform) return;
+            const ox = powerup.getData('offsetX') || 0;
+            const oy = powerup.getData('offsetY') || -36;
+            powerup.setPosition(platform.x + ox, platform.y + oy);
+            if (powerup.body) {
+                powerup.body.updateFromGameObject();
+            }
+        });
+    }
+
     setupPlayer() {
-        this.player = this.physics.add.sprite(100, 450, this.charKeys.atlasKey, this.characterConfig.idleFrame);
+        this.player = this.physics.add.sprite(100, 540, this.charKeys.atlasKey, this.characterConfig.idleFrame);
         this.player.setCollideWorldBounds(true);
         this.cursors = this.input.keyboard.createCursorKeys();
     }
 
     setupBoss() {
-        this.boss = this.physics.add.sprite(400, 290, 'boss_0')
+        this.boss = this.physics.add.sprite(this.bossBaseX, 290, 'boss_0')
             .setCollideWorldBounds(true)
             .setDepth(1)
             .setImmovable(true);
 
-        this.boss.body.setSize(120, 180);
-        this.boss.body.setOffset(30, 20);
+        this.boss.body.setSize(60, 86);
+        this.boss.body.setOffset(18, 6);
         this.boss.body.allowGravity = false;
+    }
+
+    destroyEnemyBomb(bomb) {
+        if (!bomb) return;
+        if (this.tweens) this.tweens.killTweensOf(bomb);
+        if (bomb.active) bomb.destroy();
+    }
+
+    scheduleEnemyBombDespawn(bomb, lifetimeMs) {
+        this.time.delayedCall(lifetimeMs, () => {
+            if (bomb && bomb.active) {
+                this.destroyEnemyBomb(bomb);
+            }
+        });
     }
 
     setupBombs() {
@@ -167,6 +205,7 @@ class FinalLevel extends Phaser.Scene {
             delay: 5000,
             callback: () => {
                 if (this.gameOver || this.isPaused) return;
+                if (this.bombs.countActive(true) >= this.maxEnemyBombs) return;
 
                 const x = Phaser.Math.Between(50, 750);
                 const bomb = this.bombs.create(x, 16, 'final_bomb');
@@ -183,6 +222,8 @@ class FinalLevel extends Phaser.Scene {
                     duration: 1000,
                     repeat: -1
                 });
+
+                this.scheduleEnemyBombDespawn(bomb, 7000);
             },
             callbackScope: this,
             loop: true
@@ -194,27 +235,40 @@ class FinalLevel extends Phaser.Scene {
             delay: Phaser.Math.Between(10000, 15000),
             callback: () => {
                 if (this.gameOver || this.isPaused) return;
+                if (this.powerups.countActive(true) >= this.maxPowerups) return;
 
-                const platform = Phaser.Math.RND.pick([
+                const candidates = [
                     ...this.platforms.getChildren(),
                     ...this.movingPlatforms.getChildren()
-                ]);
+                ].filter((p) => p && p.active);
+                if (candidates.length === 0) return;
 
-                const powerup = this.powerups.create(platform.x, platform.y - 30, 'powerup');
+                const platform = Phaser.Math.RND.pick(candidates);
+                const isMoving = this.movingPlatforms.contains(platform);
+                const offsetY = -(platform.displayHeight * 0.5 + 28);
+                const spawnX = isMoving
+                    ? platform.x
+                    : Phaser.Math.Between(80, 720);
+                const spawnY = platform.y + offsetY;
+
+                const powerup = this.powerups.create(spawnX, spawnY, 'powerup');
                 powerup.setScale(0.5);
-                powerup.body.setSize(powerup.width * 0.5, powerup.height * 0.5);
+                powerup.body.setSize(powerup.width * 0.7, powerup.height * 0.7);
                 powerup.body.setAllowGravity(false);
                 powerup.body.setImmovable(true);
+                powerup.body.updateFromGameObject();
 
-                if (platform.body.moves) {
-                    this.tweens.add({
-                        targets: powerup,
-                        x: platform.x + platform.body.velocity.x,
-                        y: platform.y + platform.body.velocity.y - 30,
-                        duration: 50,
-                        repeat: -1
-                    });
+                if (isMoving) {
+                    powerup.setData('attachedPlatform', platform);
+                    powerup.setData('offsetX', 0);
+                    powerup.setData('offsetY', offsetY);
                 }
+
+                this.time.delayedCall(12000, () => {
+                    if (powerup && powerup.active) {
+                        powerup.destroy();
+                    }
+                });
             },
             callbackScope: this,
             loop: true
@@ -244,7 +298,6 @@ class FinalLevel extends Phaser.Scene {
         this.physics.add.collider(this.player, allPlatforms);
         this.physics.add.collider(this.bombs, allPlatforms);
         this.physics.add.collider(this.playerBombs, allPlatforms);
-        this.physics.add.collider(this.powerups, allPlatforms);
         this.physics.add.collider(this.boss, this.platforms);
 
         this.physics.add.overlap(this.player, this.powerups, this.collectPowerup, null, this);
@@ -377,9 +430,21 @@ class FinalLevel extends Phaser.Scene {
 
     startPhaseTwo() {
         this.boss.on('animationupdate', (anim, frame) => {
-            if (anim.key === 'boss_atk' && frame.index === 9 && !this.gameOver) {
-                const bomb = this.bombs.create(this.boss.x + 50, this.boss.y - 50, 'final_bomb');
+            if (anim.key === 'boss_atk' && frame.index === 9 && !this.gameOver && !this.isPaused) {
+                if (this.bombs.countActive(true) >= this.maxEnemyBombs) return;
+                const spawnX = Phaser.Math.Clamp(this.boss.x + 50, 32, 768);
+                const spawnY = Math.max(60, this.boss.y - 50);
+                const bomb = this.bombs.create(spawnX, spawnY, 'final_bomb');
+                bomb.setBounce(0.7);
+                bomb.setCollideWorldBounds(true);
                 bomb.setVelocity(Phaser.Math.Between(-300, 300), -250);
+                this.tweens.add({
+                    targets: bomb,
+                    angle: 360,
+                    duration: 1000,
+                    repeat: -1
+                });
+                this.scheduleEnemyBombDespawn(bomb, 6000);
                 if (globalData.musica) this.sound.play('fire');
             }
         });
@@ -405,6 +470,7 @@ class FinalLevel extends Phaser.Scene {
         this.gameOver = true;
         this.boss.setRotation(0);
         this.boss.play('boss_death');
+        this.bombs.getChildren().slice().forEach((bomb) => this.destroyEnemyBomb(bomb));
         MobileSupport.hideControls();
         MobileSupport.vibrate([25, 30, 40]);
 
@@ -422,28 +488,17 @@ class FinalLevel extends Phaser.Scene {
     }
 
     animateWalk(direction) {
-        const frames = this.characterConfig.walkFrames[direction];
-
-        if (this.lastDirection !== direction) {
-            this.currentFrame = frames.start;
-            this.lastDirection = direction;
-        }
-
-        if (this.frameDelay % 5 === 0) {
-            this.currentFrame = Phaser.Math.Wrap(this.currentFrame + 1, frames.start, frames.end + 1);
-            this.player.setFrame(this.charKeys.walk(this.currentFrame));
-        }
-        this.frameDelay++;
+        const key = direction === 'left'
+            ? this.charAnims.walkLeft
+            : this.charAnims.walkRight;
+        this.player.anims.play(key, true);
     }
 
     animateJump(direction) {
-        const method = this.characterConfig.jumpFrames[direction];
-
-        if (this.frameDelay % 5 === 0) {
-            this.jumpFrame = Phaser.Math.Wrap(this.jumpFrame + 1, 1, 10);
-            this.player.setFrame(this.charKeys[method](this.jumpFrame));
-        }
-        this.frameDelay++;
+        const key = direction === 'left'
+            ? this.charAnims.jumpLeft
+            : this.charAnims.jumpRight;
+        this.player.anims.play(key, true);
     }
 
     throwBomb() {
@@ -461,6 +516,10 @@ class FinalLevel extends Phaser.Scene {
         bomb.setGravityY(800);
         bomb.setBounce(0.3);
 
+        this.time.delayedCall(4000, () => {
+            if (bomb && bomb.active) bomb.destroy();
+        });
+
         this.canThrow = false;
         MobileSupport.startAttackCooldown(1000);
         this.time.delayedCall(1000, () => {
@@ -471,7 +530,7 @@ class FinalLevel extends Phaser.Scene {
     hitBomb(player, bomb) {
         if (this.gameOver || this.isInvincible) return;
 
-        bomb.destroy();
+        this.destroyEnemyBomb(bomb);
         this.vidas.vidaperdida();
         if (globalData.musica) this.sound.play('hurt');
         MobileSupport.vibrate([40, 30, 40]);
@@ -488,7 +547,7 @@ class FinalLevel extends Phaser.Scene {
                 this.scene.start('GameOver', globalData);
             });
         } else {
-            player.setPosition(100, 450);
+            player.setPosition(100, 540);
             player.setVelocity(0, 0);
             player.setTint(0xff0000);
             this.time.delayedCall(500, () => {
@@ -498,6 +557,7 @@ class FinalLevel extends Phaser.Scene {
     }
 
     collectPowerup(player, powerup) {
+        if (this.gameOver) return;
         powerup.destroy();
         this.isPowerUpActive = true;
         this.isInvincible = true;
@@ -508,15 +568,16 @@ class FinalLevel extends Phaser.Scene {
         globalData.score = this.score;
         if (globalData.musica) this.sound.play('power_up');
         MobileSupport.vibrate(18);
-        this.powerUpTime = this.time.now + 10000;
+        this.powerUpRemainingMs = 10000;
     }
 
-    update() {
+    update(time, delta) {
         if (this.gameOver || this.isPaused || !this.player || !this.player.body) return;
 
+        const dt = Math.min(delta || 16.67, 100);
         const touch = MobileSupport.state;
         const { left, right, up } = this.cursors;
-        const isGrounded = this.player.body.touching.down;
+        const isGrounded = this.player.body.touching.down || this.player.body.blocked.down;
         const moveLeft = left.isDown || touch.left;
         const moveRight = right.isDown || touch.right;
         const jumpInput = up.isDown || touch.jump;
@@ -525,17 +586,19 @@ class FinalLevel extends Phaser.Scene {
 
         if (moveLeft) {
             this.player.setVelocityX(-this.playerSpeed);
-            this.player.setFlipX(true);
-            this.animateWalk('left');
             this.isFacingLeft = true;
+            if (isGrounded) this.animateWalk('left');
+            else this.animateJump('left');
         } else if (moveRight) {
             this.player.setVelocityX(this.playerSpeed);
-            this.player.setFlipX(false);
-            this.animateWalk('right');
             this.isFacingLeft = false;
-        } else {
-            this.player.setFlipX(false);
+            if (isGrounded) this.animateWalk('right');
+            else this.animateJump('right');
+        } else if (isGrounded) {
+            this.player.anims.stop();
             this.player.setFrame(this.characterConfig.idleFrame);
+        } else {
+            this.animateJump(this.isFacingLeft ? 'left' : 'right');
         }
 
         if (jumpInput && isGrounded) {
@@ -547,27 +610,43 @@ class FinalLevel extends Phaser.Scene {
             this.throwBomb();
         }
 
-        if (this.currentPhase >= 2) {
-            const amp = this.isEnraged ? 3.8 : 2.5;
+        if (this.currentPhase >= 2 && this.boss && this.boss.active) {
+            const targetAmp = this.isEnraged ? 130 : 100;
             const freq = this.isEnraged ? 0.0032 : 0.002;
-            this.boss.x += Math.sin(this.time.now * freq) * amp;
+            this.bossOscAmp = Phaser.Math.Linear(this.bossOscAmp, targetAmp, Math.min(1, dt * 0.005));
+            this.bossOscPhase += dt * freq;
+            this.boss.x = this.bossBaseX + Math.sin(this.bossOscPhase) * this.bossOscAmp;
         }
 
-        if (this.isEnraged) {
-            this.boss.rotation += 0.02;
+        if (this.isEnraged && this.boss && this.boss.active) {
+            this.boss.rotation += 1.2 * (dt / 1000);
         }
 
-        this.playerBombs.children.each((bomb) => {
+        this.movingPlatforms.getChildren().forEach((platform) => {
+            this.syncPowerupsOnPlatform(platform);
+        });
+
+        this.bombs.getChildren().slice().forEach((bomb) => {
+            if (bomb && bomb.active && (bomb.x < -80 || bomb.x > 880 || bomb.y < -80 || bomb.y > 680)) {
+                this.destroyEnemyBomb(bomb);
+            }
+        });
+
+        this.playerBombs.getChildren().slice().forEach((bomb) => {
             if (bomb && bomb.active && (bomb.x < -80 || bomb.x > 880 || bomb.y > 680)) {
                 bomb.destroy();
             }
         });
 
-        if (this.isPowerUpActive && this.time.now > this.powerUpTime) {
-            this.isPowerUpActive = false;
-            this.isInvincible = false;
-            this.player.clearTint();
-            this.playerSpeed = 160;
+        if (this.isPowerUpActive) {
+            this.powerUpRemainingMs -= dt;
+            if (this.powerUpRemainingMs <= 0) {
+                this.powerUpRemainingMs = 0;
+                this.isPowerUpActive = false;
+                this.isInvincible = false;
+                this.player.clearTint();
+                this.playerSpeed = 160;
+            }
         }
     }
 }

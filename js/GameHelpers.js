@@ -308,6 +308,20 @@
                 if (menuButton) { menuButton.destroy(); menuButton = null; }
             };
 
+            const pauseSystems = () => {
+                scene.physics.world.pause();
+                scene.time.paused = true;
+                if (scene.tweens) scene.tweens.pauseAll();
+                if (scene.anims) scene.anims.pauseAll();
+            };
+
+            const resumeSystems = () => {
+                scene.physics.world.resume();
+                scene.time.paused = false;
+                if (scene.tweens) scene.tweens.resumeAll();
+                if (scene.anims) scene.anims.resumeAll();
+            };
+
             const showMenu = () => {
                 hideMenu();
                 overlay = scene.add.graphics().setDepth(999);
@@ -351,6 +365,7 @@
                 .on('pointerdown', () => {
                     hideMenu();
                     scene.isPaused = false;
+                    resumeSystems();
                     if (scene.musica) scene.musica.stop();
                     global.MobileSupport.hideControls();
                     if (typeof opts.onMenuExit === 'function') {
@@ -365,14 +380,12 @@
                 scene.isPaused = !scene.isPaused;
 
                 if (scene.isPaused) {
-                    scene.physics.world.pause();
-                    scene.time.paused = true;
+                    pauseSystems();
                     if (scene.musica && scene.musica.isPlaying) scene.musica.pause();
                     global.MobileSupport.hideControls();
                     showMenu();
                 } else {
-                    scene.physics.world.resume();
-                    scene.time.paused = false;
+                    resumeSystems();
                     if (scene.musica && global.globalData.musica && !scene.musica.isPlaying) {
                         scene.musica.resume();
                     }
@@ -385,6 +398,12 @@
 
             scene.events.once('shutdown', () => {
                 hideMenu();
+                if (scene.isPaused) {
+                    scene.isPaused = false;
+                    resumeSystems();
+                } else if (scene.anims && scene.anims.paused) {
+                    scene.anims.resumeAll();
+                }
             });
 
             return { toggle, pauseButton, hideMenu };
@@ -416,6 +435,50 @@
                 jumpLeft: (i) => `saltoi${i}`,
                 jumpRight: (i) => `saltod${i}`
             };
+        },
+
+        createAnimations(scene, prefix) {
+            const p = prefix || this.getPrefix();
+            const atlasKey = this.getAtlasKey(p);
+            const keys = {
+                walkLeft: `${p}_walk_left`,
+                walkRight: `${p}_walk_right`,
+                jumpLeft: `${p}_jump_left`,
+                jumpRight: `${p}_jump_right`
+            };
+
+            const ensure = (key, frames, frameRate) => {
+                if (scene.anims.exists(key)) return;
+                scene.anims.create({
+                    key,
+                    frames,
+                    frameRate,
+                    repeat: -1
+                });
+            };
+
+            ensure(
+                keys.walkLeft,
+                Array.from({ length: 12 }, (_, i) => ({ key: atlasKey, frame: `caminar${i + 1}` })),
+                12
+            );
+            ensure(
+                keys.walkRight,
+                Array.from({ length: 12 }, (_, i) => ({ key: atlasKey, frame: `caminar${i + 13}` })),
+                12
+            );
+            ensure(
+                keys.jumpLeft,
+                Array.from({ length: 9 }, (_, i) => ({ key: atlasKey, frame: `saltoi${i + 1}` })),
+                12
+            );
+            ensure(
+                keys.jumpRight,
+                Array.from({ length: 9 }, (_, i) => ({ key: atlasKey, frame: `saltod${i + 1}` })),
+                12
+            );
+
+            return keys;
         }
     };
 

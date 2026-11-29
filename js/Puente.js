@@ -90,11 +90,11 @@ class Puente extends Phaser.Scene {
     }
 
     setupPlayer() {
+        this.charAnims = CharacterAssets.createAnimations(this, this.characterPrefix);
         this.player = this.physics.add.sprite(100, 450, this.charKeys.atlasKey, this.charKeys.parado);
         this.player.setCollideWorldBounds(true);
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.currentFrame = 1;
-        this.jumpFrame = 0;
+        this.isFacingLeft = false;
     }
 
     setupLanzas() {
@@ -117,20 +117,33 @@ class Puente extends Phaser.Scene {
         });
     }
 
+    getSpearBodySize(rotation) {
+        const absSin = Math.abs(Math.sin(rotation));
+        const absCos = Math.abs(Math.cos(rotation));
+        if (absSin < 0.1) return { width: 13, height: 66 };
+        if (absCos < 0.1) return { width: 66, height: 13 };
+        return { width: 40, height: 40 };
+    }
+
     spawnLanzas() {
         if (this.gameOver || this.isPaused) return;
+        if (this.lanzas.countActive(true) >= 20) return;
+
         const directions = [
-            { x: Phaser.Math.Between(0, 800), y: -50, velocityX: 0, velocityY: 200, rotation: 0, gravity: true },
-            { x: -50, y: Phaser.Math.Between(0, 600), velocityX: 350, velocityY: 0, rotation: -Math.PI / 2, gravity: false },
-            { x: 850, y: Phaser.Math.Between(0, 600), velocityX: -350, velocityY: 0, rotation: Math.PI / 2, gravity: false },
+            { x: Phaser.Math.Between(20, 780), y: -50, velocityX: 0, velocityY: 200, rotation: 0, gravity: true },
+            { x: -50, y: Phaser.Math.Between(60, 565), velocityX: 350, velocityY: 0, rotation: -Math.PI / 2, gravity: false },
+            { x: 850, y: Phaser.Math.Between(60, 565), velocityX: -350, velocityY: 0, rotation: Math.PI / 2, gravity: false },
             { x: -50, y: Phaser.Math.Between(-100, 300), velocityX: 350, velocityY: 200, rotation: -Math.PI / 4, gravity: true },
             { x: 850, y: Phaser.Math.Between(-100, 300), velocityX: -350, velocityY: 200, rotation: Math.PI / 4, gravity: true }
         ];
 
         const direction = Phaser.Math.RND.pick(directions);
         const lanza = this.lanzas.create(direction.x, direction.y, 'lanzas');
+        const { width, height } = this.getSpearBodySize(direction.rotation);
 
         lanza.body.allowGravity = direction.gravity;
+        lanza.body.setSize(width, height, true);
+        lanza.body.updateFromGameObject();
         lanza.setVelocity(direction.velocityX, direction.velocityY);
         lanza.rotation = direction.rotation;
         lanza.setBounce(0);
@@ -138,9 +151,12 @@ class Puente extends Phaser.Scene {
     }
 
     clavarLanza(lanza) {
+        if (!lanza || !lanza.active) return;
+
+        const { width, height } = this.getSpearBodySize(lanza.rotation);
         const lanzaClavada = this.lanzasClavadas.create(lanza.x, lanza.y, 'lanzas');
+        lanzaClavada.body.setSize(width, height, true);
         lanzaClavada.rotation = lanza.rotation;
-        lanzaClavada.refreshBody();
         lanza.destroy();
 
         this.time.delayedCall(3000, () => {
@@ -185,47 +201,61 @@ class Puente extends Phaser.Scene {
 
         const touch = MobileSupport.state;
         const { up, right, left } = this.cursors;
-        const isGrounded = this.player.body.touching.down;
+        const isGrounded = this.player.body.touching.down || this.player.body.blocked.down;
         const moveLeft = left.isDown || touch.left;
         const moveRight = right.isDown || touch.right;
         const jumpPressed = (up.isDown || touch.jump) && isGrounded;
 
         if (moveLeft) {
             this.player.setVelocityX(-160);
-            if (isGrounded) this.animateWalk(1, 12);
-            else this.animateJump('jumpLeft');
+            this.isFacingLeft = true;
+            if (isGrounded) this.animateWalk('left');
+            else this.animateJump('left');
         } else if (moveRight) {
             this.player.setVelocityX(160);
-            if (isGrounded) this.animateWalk(13, 24);
-            else this.animateJump('jumpRight');
+            this.isFacingLeft = false;
+            if (isGrounded) this.animateWalk('right');
+            else this.animateJump('right');
         } else {
             this.player.setVelocityX(0);
-            if (isGrounded) this.player.setFrame(this.charKeys.parado);
+            if (isGrounded) {
+                this.player.anims.stop();
+                this.player.setFrame(this.charKeys.parado);
+            } else {
+                this.animateJump(this.isFacingLeft ? 'left' : 'right');
+            }
         }
 
         if (jumpPressed) {
             this.player.setVelocityY(-330);
-            if (moveRight) this.animateJump('jumpRight');
-            else if (moveLeft) this.animateJump('jumpLeft');
+            this.animateJump(this.isFacingLeft ? 'left' : 'right');
         }
+
+        this.lanzas.getChildren().slice().forEach((lanza) => {
+            if (lanza && lanza.active && (lanza.x < -100 || lanza.x > 900 || lanza.y < -180 || lanza.y > 700)) {
+                lanza.destroy();
+            }
+        });
     }
 
-    animateWalk(startFrame, endFrame) {
-        this.currentFrame = (this.currentFrame >= endFrame || this.currentFrame < startFrame)
-            ? startFrame
-            : this.currentFrame + 1;
-        this.player.setFrame(this.charKeys.walk(this.currentFrame));
+    animateWalk(direction) {
+        const key = (direction === 'left' || direction === 1)
+            ? this.charAnims.walkLeft
+            : this.charAnims.walkRight;
+        this.player.anims.play(key, true);
     }
 
-    animateJump(directionKey) {
-        this.jumpFrame = (this.jumpFrame % 9) + 1;
-        this.player.setFrame(this.charKeys[directionKey](this.jumpFrame));
+    animateJump(direction) {
+        const key = (direction === 'left' || direction === 'jumpLeft')
+            ? this.charAnims.jumpLeft
+            : this.charAnims.jumpRight;
+        this.player.anims.play(key, true);
     }
 
     hitLanza(player, lanza) {
         if (this.gameOver) return;
         if (!this.lanzasClavadas.contains(lanza)) {
-            lanza.disableBody(true, true);
+            lanza.destroy();
             this.vidas.vidaperdida();
             if (globalData.musica) this.sound.play('hurt');
             MobileSupport.vibrate([40, 30, 40]);
