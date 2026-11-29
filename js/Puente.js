@@ -8,11 +8,11 @@ class Puente extends Phaser.Scene {
         this.characterPrefix = CharacterAssets.getPrefix();
         this.charKeys = CharacterAssets.preload(this, this.characterPrefix);
 
-        this.load.image('vidas', 'assets/vidas.png');
+        this.load.image('vidas', 'assets/vidas.webp');
         this.load.image('Puente', 'assets/Puente.webp');
         this.load.image('ground', 'assets/piso.webp');
         this.load.image('ground4', 'assets/plat4.webp');
-        this.load.image('lanzas', 'assets/Lanza.png');
+        this.load.image('lanzas', 'assets/Lanza.webp');
         this.load.audio('hurt', 'assets/sonido/hurt_male.wav');
         this.load.audio('lanza', 'assets/sonido/lanza.wav');
         this.load.audio('musicaFondoNivel', 'assets/sonido/MusicaAzteca.mp3');

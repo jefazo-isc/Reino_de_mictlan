@@ -8,21 +8,21 @@ class Level1 extends Phaser.Scene {
         this.characterPrefix = CharacterAssets.getPrefix();
         this.charKeys = CharacterAssets.preload(this, this.characterPrefix);
 
-        this.load.image('vidas', 'assets/vidas.png');
+        this.load.image('vidas', 'assets/vidas.webp');
         this.load.image('sky', 'assets/sky.webp');
         this.load.image('ground', 'assets/piso.webp');
         this.load.image('ground2', 'assets/plat1.webp');
         this.load.image('ground5', 'assets/plat2.webp');
         this.load.image('ground3', 'assets/plat3.webp');
         this.load.image('ground4', 'assets/plat4.webp');
-        this.load.image('star', 'assets/flor.png');
+        this.load.image('star', 'assets/flor.webp');
         this.load.audio('musicaFondoNivel', 'assets/sonido/MusicaAzteca.mp3');
         this.load.audio('fuego', 'assets/sonido/fire_ball.wav');
         this.load.audio('collect', 'assets/sonido/collect.wav');
         this.load.audio('hurt', 'assets/sonido/hurt_male.wav');
 
         for (let i = 1; i <= 4; i++) {
-            this.load.image(`bola${i}`, `assets/Bfuego/Bola(${i}).png`);
+            this.load.image(`bola${i}`, `assets/Bfuego/Bola(${i}).webp`);
         }
     }
 

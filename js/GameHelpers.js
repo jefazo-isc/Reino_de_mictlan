@@ -354,22 +354,22 @@
             };
 
             if (!scene.textures.exists(keys.parado)) {
-                scene.load.image(keys.parado, `assets/caminar${p}/Parado.png`);
+                scene.load.image(keys.parado, `assets/caminar${p}/Parado.webp`);
             }
             for (let i = 1; i <= 24; i++) {
                 const walkKey = keys.walk(i);
                 if (!scene.textures.exists(walkKey)) {
-                    scene.load.image(walkKey, `assets/caminar${p}/caminar(${i}).png`);
+                    scene.load.image(walkKey, `assets/caminar${p}/caminar(${i}).webp`);
                 }
             }
             for (let i = 1; i <= 9; i++) {
                 const leftKey = keys.jumpLeft(i);
                 const rightKey = keys.jumpRight(i);
                 if (!scene.textures.exists(leftKey)) {
-                    scene.load.image(leftKey, `assets/jump${p}/saltoi(${i}).png`);
+                    scene.load.image(leftKey, `assets/jump${p}/saltoi(${i}).webp`);
                 }
                 if (!scene.textures.exists(rightKey)) {
-                    scene.load.image(rightKey, `assets/jump${p}/saltod(${i}).png`);
+                    scene.load.image(rightKey, `assets/jump${p}/saltod(${i}).webp`);
                 }
             }
 

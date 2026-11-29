@@ -4,7 +4,7 @@ class Historia2 extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('Historia2', 'assets/Historia2.jpeg');
+        this.load.image('Historia2', 'assets/Historia2.webp');
     }
 
     create() {

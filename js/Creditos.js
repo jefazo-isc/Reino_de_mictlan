@@ -6,9 +6,9 @@ class Creditos extends Phaser.Scene {
     preload() {
         this.load.image('sky', 'assets/sky.webp');
         this.load.audio('musicaFondo', 'assets/sonido/menuMusica.mp3');
-        this.load.image('yahir', 'assets/credits/yahir.png');
-        this.load.image('saul', 'assets/credits/saul.png');
-        this.load.image('carlos', 'assets/credits/carlos.png');
+        this.load.image('yahir', 'assets/credits/yahir.webp');
+        this.load.image('saul', 'assets/credits/saul.webp');
+        this.load.image('carlos', 'assets/credits/carlos.webp');
     }
 
     create() {
@@ -46,9 +46,9 @@ class Creditos extends Phaser.Scene {
             stroke: '#661b06'
         }).setOrigin(0.5);
 
-        this.add.image(100, 475, 'yahir').setScale(0.6);
-        this.add.image(250, 460, 'saul').setScale(0.5);
-        this.add.image(450, 470, 'carlos').setScale(0.5);
+        this.add.image(100, 475, 'yahir');
+        this.add.image(250, 460, 'saul');
+        this.add.image(450, 470, 'carlos');
 
         UIHelpers.createMusicButton(this, 760, 470, 1);
 

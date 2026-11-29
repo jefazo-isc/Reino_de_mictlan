@@ -18,21 +18,21 @@ class FinalLevel extends Phaser.Scene {
         this.characterPrefix = CharacterAssets.getPrefix();
         this.charKeys = CharacterAssets.preload(this, this.characterPrefix);
 
-        this.load.image('xibalba_bg', 'assets/a.jpeg');
-        this.load.image('final_ground', 'assets/piso2.png');
+        this.load.image('xibalba_bg', 'assets/a.webp');
+        this.load.image('final_ground', 'assets/piso2.webp');
         this.load.image('final_ground2', 'assets/piso.webp');
-        this.load.image('final_bomb', 'assets/Bfuego/Bola(1).png');
-        this.load.image('bomb_right', 'assets/Lanzad.png');
-        this.load.image('powerup', 'assets/powerup.png');
-        this.load.image('bomb_left', 'assets/Lanzai.png');
-        this.load.image('vidas', 'assets/vidas.png');
+        this.load.image('final_bomb', 'assets/Bfuego/Bola(1).webp');
+        this.load.image('bomb_right', 'assets/Lanzad.webp');
+        this.load.image('powerup', 'assets/powerup.webp');
+        this.load.image('bomb_left', 'assets/Lanzai.webp');
+        this.load.image('vidas', 'assets/vidas.webp');
 
         for (let i = 0; i < 19; i++) {
             this.load.image(`boss_${i}`, `assets/caminarp1/boss/${i}.webp`);
         }
 
         for (let i = 0; i < 17; i++) {
-            this.load.image(`boss_atk${i}`, `assets/caminarp1/boss/${i}.png`);
+            this.load.image(`boss_atk${i}`, `assets/caminarp1/boss/atk_${i}.webp`);
         }
 
         this.load.audio('hurt', 'assets/sonido/hurt_male.wav');
@@ -201,7 +201,7 @@ class FinalLevel extends Phaser.Scene {
                 ]);
 
                 const powerup = this.powerups.create(platform.x, platform.y - 30, 'powerup');
-                powerup.setScale(0.05);
+                powerup.setScale(0.5);
                 powerup.body.setSize(powerup.width * 0.5, powerup.height * 0.5);
                 powerup.body.setAllowGravity(false);
                 powerup.body.setImmovable(true);

@@ -5,8 +5,8 @@ class Seleccionpersonaje extends Phaser.Scene {
 
     preload() {
         this.load.image('background', 'assets/sky.webp');
-        this.load.image('character1', 'assets/caminarp1/Parado.png');
-        this.load.image('character2', 'assets/caminarp2/Parado.png');
+        this.load.image('character1', 'assets/caminarp1/Parado.webp');
+        this.load.image('character2', 'assets/caminarp2/Parado.webp');
     }
 
     create() {
