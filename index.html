@@ -3,12 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#5b9f96">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Reino de Mictlán</title>
-    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/fonts/font.css">
-    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <script src="vendor/phaser.min.js"></script>
+    <script src="vendor/sweetalert2.all.min.js" defer></script>
 </head>
 <body>
     <main id="app-shell">
@@ -58,7 +63,6 @@
     <script src="js/Level1.js"></script>
     <script src="js/Historia1.js"></script>
     <script src="js/Historia2.js"></script>
-    <script src="js/Level2.js"></script>
     <script src="js/FinalLevel.js"></script>
     <script src="js/Vidas.js"></script>
     <script src="js/Seleccionpersonaje.js"></script>
@@ -66,5 +70,13 @@
     <script src="js/GameOver.js"></script>
     <script src="js/Victoria.js"></script>
     <script src="js/config.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
 </body>
 </html>

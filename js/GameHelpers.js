@@ -81,6 +81,22 @@
                     registrado: map[alias].registrado
                 }))
                 .sort((a, b) => b.score - a.score);
+        },
+
+        clearAll() {
+            localStorage.removeItem(RECORDS_KEY);
+            const toDelete = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (!key || !LEGACY_ALIAS_RE.test(key)) continue;
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(key));
+                    if (parsed && typeof parsed.score === 'number' && typeof parsed.registrado === 'string') {
+                        toDelete.push(key);
+                    }
+                } catch (_) {}
+            }
+            toDelete.forEach((k) => localStorage.removeItem(k));
         }
     };
 
@@ -230,6 +246,35 @@
             scene.add.text(445, yTop, 'Fecha: ' + (opts.fecha || ''), hudStyle).setDepth(depth);
             scene.add.text(16, opts.nivelY || 100, 'Nivel: ' + (opts.nivel || 1), hudStyle).setDepth(depth);
             return { scoreText };
+        },
+
+        attachCountdown(scene, opts) {
+            let remaining = opts.seconds;
+            const timerText = scene.add.text(opts.x !== undefined ? opts.x : 780, opts.y !== undefined ? opts.y : 64, `Tiempo: ${remaining}s`, {
+                fontSize: '24px',
+                fill: '#fbc54e',
+                fontFamily: 'Mayan',
+                stroke: '#000000',
+                strokeThickness: 4
+            }).setOrigin(1, 0).setDepth(opts.depth || 6);
+
+            scene.time.addEvent({
+                delay: 1000,
+                repeat: opts.seconds - 1,
+                callback: () => {
+                    if (scene.gameOver || !scene.scene.isActive()) return;
+                    remaining = Math.max(0, remaining - 1);
+                    timerText.setText(`Tiempo: ${remaining}s`);
+                    if (remaining <= 5) {
+                        timerText.setFill('#ff5a36');
+                    }
+                    if (remaining === 0 && typeof opts.onComplete === 'function') {
+                        opts.onComplete();
+                    }
+                }
+            });
+
+            return timerText;
         },
 
         attachPauseSystem(scene, options) {

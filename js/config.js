@@ -34,7 +34,6 @@ const config = {
         Creditos,
         Seleccionpersonaje,
         Level1,
-        Level2,
         Historia1,
         Puente,
         Historia2,

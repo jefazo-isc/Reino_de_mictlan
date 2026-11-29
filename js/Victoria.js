@@ -5,7 +5,7 @@ class Victoria extends Phaser.Scene {
 
     preload() {
         this.load.image('victoria', 'assets/victoria.webp');
-        this.load.audio('win', 'assets/sonido/yay.wav');
+        this.load.audio('win', 'assets/sonido/yay.mp3');
         this.load.audio('youwin', 'assets/sonido/youwin.mp3');
     }
 

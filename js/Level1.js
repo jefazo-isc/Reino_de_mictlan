@@ -17,9 +17,9 @@ class Level1 extends Phaser.Scene {
         this.load.image('ground4', 'assets/plat4.webp');
         this.load.image('star', 'assets/flor.webp');
         this.load.audio('musicaFondoNivel', 'assets/sonido/MusicaAzteca.mp3');
-        this.load.audio('fuego', 'assets/sonido/fire_ball.wav');
-        this.load.audio('collect', 'assets/sonido/collect.wav');
-        this.load.audio('hurt', 'assets/sonido/hurt_male.wav');
+        this.load.audio('fuego', 'assets/sonido/fire_ball.mp3');
+        this.load.audio('collect', 'assets/sonido/collect.mp3');
+        this.load.audio('hurt', 'assets/sonido/hurt_male.mp3');
 
         for (let i = 1; i <= 4; i++) {
             this.load.image(`bola${i}`, `assets/Bfuego/Bola(${i}).webp`);
@@ -104,15 +104,18 @@ class Level1 extends Phaser.Scene {
             });
         }
 
-        this.time.delayedCall(40000, () => {
-            if (this.gameOver || !this.scene.isActive()) return;
-            this.gameOver = true;
-            globalData.score = this.score;
-            globalData.vidas = this.vidas.vidas;
-            globalData.lives = this.vidas.vidas;
-            if (this.musica) this.musica.stop();
-            MobileSupport.hideControls();
-            this.scene.start('Historia2');
+        this.timerText = UIHelpers.attachCountdown(this, {
+            seconds: 40,
+            onComplete: () => {
+                if (this.gameOver || !this.scene.isActive()) return;
+                this.gameOver = true;
+                globalData.score = this.score;
+                globalData.vidas = this.vidas.vidas;
+                globalData.lives = this.vidas.vidas;
+                if (this.musica) this.musica.stop();
+                MobileSupport.hideControls();
+                this.scene.start('Historia2');
+            }
         });
     }
 
@@ -218,6 +221,7 @@ class Level1 extends Phaser.Scene {
         this.score += 10;
         this.scoreText.setText(`Score: ${this.score}`);
         if (globalData.musica) this.sound.play('collect');
+        MobileSupport.vibrate(10);
         globalData.score = this.score;
 
         if (this.stars.countActive(true) === 0) {
@@ -243,6 +247,7 @@ class Level1 extends Phaser.Scene {
         bomb.disableBody(true, true);
         this.vidas.vidaperdida();
         if (globalData.musica) this.sound.play('hurt');
+        MobileSupport.vibrate([40, 30, 40]);
 
         if (this.vidas.vidas > 0) {
             player.setTint(0xff0000);

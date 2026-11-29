@@ -125,6 +125,7 @@
                 if (btn.setPointerCapture) {
                     try { btn.setPointerCapture(e.pointerId); } catch (_) {}
                 }
+                vibrate(12);
                 syncControlFlags();
             });
             btn.addEventListener('pointerup', (e) => {
@@ -258,6 +259,13 @@
         window.addEventListener('orientationchange', refresh);
     }
 
+    function vibrate(pattern) {
+        if (!isMobile || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+        try {
+            navigator.vibrate(pattern || 12);
+        } catch (_) {}
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initMobileUI);
     } else {
@@ -274,6 +282,7 @@
         consumeAttackJustPressed,
         showAliasInput,
         hideAliasInput,
-        bindScaleRefresh
+        bindScaleRefresh,
+        vibrate
     };
 })(window);

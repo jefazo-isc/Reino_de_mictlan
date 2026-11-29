@@ -35,11 +35,11 @@ class FinalLevel extends Phaser.Scene {
             this.load.image(`boss_atk${i}`, `assets/caminarp1/boss/atk_${i}.webp`);
         }
 
-        this.load.audio('hurt', 'assets/sonido/hurt_male.wav');
-        this.load.audio('boss_hit', 'assets/sonido/hurt1.wav');
-        this.load.audio('power_up', 'assets/sonido/collect.wav');
+        this.load.audio('hurt', 'assets/sonido/hurt_male.mp3');
+        this.load.audio('boss_hit', 'assets/sonido/hurt1.mp3');
+        this.load.audio('power_up', 'assets/sonido/collect.mp3');
         this.load.audio('boss_music', 'assets/sonido/battle.mp3');
-        this.load.audio('fire', 'assets/sonido/fire_ball.wav');
+        this.load.audio('fire', 'assets/sonido/fire_ball.mp3');
     }
 
     create() {
@@ -255,17 +255,15 @@ class FinalLevel extends Phaser.Scene {
             const boss = this.boss;
             if (!bomb || !bomb.active || this.bossInvulnerable || !boss.active) return;
 
+            bomb.destroy();
             this.damageBoss(200);
             this.bossInvulnerable = true;
             this.time.delayedCall(500, () => {
                 if (this.scene.isActive()) this.bossInvulnerable = false;
             });
 
-            this.boss.setTint(0xFF0000);
-            this.time.delayedCall(100, () => {
-                if (this.boss && this.boss.active) this.boss.clearTint();
-            });
             if (globalData.musica) this.sound.play('boss_hit');
+            MobileSupport.vibrate(18);
         });
     }
 
@@ -350,8 +348,10 @@ class FinalLevel extends Phaser.Scene {
         this.updateBossHealthBar();
 
         this.boss.setTint(0xFF0000);
-        this.time.delayedCall(100, () => {
-            if (this.boss && this.boss.active) this.boss.clearTint();
+        this.time.delayedCall(120, () => {
+            if (!this.boss || !this.boss.active) return;
+            if (this.isEnraged) this.boss.setTint(0xFF0000);
+            else this.boss.clearTint();
         });
 
         this.checkBossPhase();
@@ -364,7 +364,7 @@ class FinalLevel extends Phaser.Scene {
             return;
         }
 
-        if (this.bossHealth <= 1000 && this.currentPhase === 1) {
+        if (this.bossHealth <= 600 && this.currentPhase === 1) {
             this.currentPhase = 2;
             this.startPhaseTwo();
         }
@@ -403,8 +403,10 @@ class FinalLevel extends Phaser.Scene {
     defeatBoss() {
         if (this.gameOver) return;
         this.gameOver = true;
+        this.boss.setRotation(0);
         this.boss.play('boss_death');
         MobileSupport.hideControls();
+        MobileSupport.vibrate([25, 30, 40]);
 
         this.time.delayedCall(2000, () => {
             if (this.musica) this.musica.stop();
@@ -471,6 +473,7 @@ class FinalLevel extends Phaser.Scene {
         bomb.destroy();
         this.vidas.vidaperdida();
         if (globalData.musica) this.sound.play('hurt');
+        MobileSupport.vibrate([40, 30, 40]);
 
         if (this.vidas.vidas <= 0) {
             this.physics.pause();
@@ -498,11 +501,12 @@ class FinalLevel extends Phaser.Scene {
         this.isPowerUpActive = true;
         this.isInvincible = true;
         player.setTint(0x00FF00);
-        this.playerSpeed *= 1.5;
+        this.playerSpeed = 240;
         this.score += 50;
         this.scoreText.setText(`Score: ${this.score}`);
         globalData.score = this.score;
         if (globalData.musica) this.sound.play('power_up');
+        MobileSupport.vibrate(18);
         this.powerUpTime = this.time.now + 10000;
     }
 
@@ -542,13 +546,21 @@ class FinalLevel extends Phaser.Scene {
             this.throwBomb();
         }
 
-        if (this.currentPhase === 2) {
-            this.boss.x += Math.sin(this.time.now * 0.002) * 2.5;
+        if (this.currentPhase >= 2) {
+            const amp = this.isEnraged ? 3.8 : 2.5;
+            const freq = this.isEnraged ? 0.0032 : 0.002;
+            this.boss.x += Math.sin(this.time.now * freq) * amp;
         }
 
         if (this.isEnraged) {
             this.boss.rotation += 0.02;
         }
+
+        this.playerBombs.children.each((bomb) => {
+            if (bomb && bomb.active && (bomb.x < -80 || bomb.x > 880 || bomb.y > 680)) {
+                bomb.destroy();
+            }
+        });
 
         if (this.isPowerUpActive && this.time.now > this.powerUpTime) {
             this.isPowerUpActive = false;

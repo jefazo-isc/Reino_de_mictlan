@@ -13,8 +13,8 @@ class Puente extends Phaser.Scene {
         this.load.image('ground', 'assets/piso.webp');
         this.load.image('ground4', 'assets/plat4.webp');
         this.load.image('lanzas', 'assets/Lanza.webp');
-        this.load.audio('hurt', 'assets/sonido/hurt_male.wav');
-        this.load.audio('lanza', 'assets/sonido/lanza.wav');
+        this.load.audio('hurt', 'assets/sonido/hurt_male.mp3');
+        this.load.audio('lanza', 'assets/sonido/lanza.mp3');
         this.load.audio('musicaFondoNivel', 'assets/sonido/MusicaAzteca.mp3');
     }
 
@@ -64,9 +64,12 @@ class Puente extends Phaser.Scene {
             loop: true
         });
 
-        this.time.delayedCall(45000, () => {
-            if (!this.gameOver && this.scene.isActive()) {
-                this.endLevel();
+        this.timerText = UIHelpers.attachCountdown(this, {
+            seconds: 45,
+            onComplete: () => {
+                if (!this.gameOver && this.scene.isActive()) {
+                    this.endLevel();
+                }
             }
         });
     }
@@ -225,6 +228,7 @@ class Puente extends Phaser.Scene {
             lanza.disableBody(true, true);
             this.vidas.vidaperdida();
             if (globalData.musica) this.sound.play('hurt');
+            MobileSupport.vibrate([40, 30, 40]);
 
             if (this.vidas.vidas > 0) {
                 player.setTint(0xff0000);

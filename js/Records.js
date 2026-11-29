@@ -14,7 +14,7 @@ class Records extends Phaser.Scene {
         MenuMusicManager.ensurePlaying(this);
 
         const textStyle = {
-            fontSize: '28px',
+            fontSize: '26px',
             padding: { left: 5, right: 5, top: 5, bottom: 5 },
             fontFamily: 'Mayan',
             fill: '#d97f29',
@@ -22,7 +22,7 @@ class Records extends Phaser.Scene {
             stroke: '#661b06'
         };
 
-        this.add.text(400, 75, 'PUNTAJES', {
+        this.add.text(400, 72, 'PUNTAJES', {
             fontSize: '60px',
             fill: '#d97f29',
             fontFamily: 'Viva_Mexico_cabrones',
@@ -30,9 +30,10 @@ class Records extends Phaser.Scene {
             stroke: '#661b06'
         }).setOrigin(0.5);
 
-        this.add.text(100, 145, 'Alias', textStyle);
-        this.add.text(335, 145, 'Score', textStyle);
-        this.add.text(520, 145, 'Fecha', textStyle);
+        this.add.text(70, 142, '#', textStyle);
+        this.add.text(130, 142, 'Alias', textStyle);
+        this.add.text(345, 142, 'Score', textStyle);
+        this.add.text(520, 142, 'Fecha', textStyle);
 
         const records = RecordsStore.getSortedRecords().slice(0, 7);
 
@@ -45,13 +46,35 @@ class Records extends Phaser.Scene {
                 stroke: '#1d0010'
             }).setOrigin(0.5);
         } else {
-            let yPos = 195;
-            records.forEach((record) => {
-                this.add.text(100, yPos, record.alias, textStyle);
-                this.add.text(335, yPos, String(record.score), textStyle);
+            let yPos = 192;
+            records.forEach((record, index) => {
+                this.add.text(70, yPos, String(index + 1), textStyle);
+                this.add.text(130, yPos, record.alias, textStyle);
+                this.add.text(345, yPos, String(record.score), textStyle);
                 this.add.text(520, yPos, record.registrado, textStyle);
                 yPos += 38;
             });
+
+            UIHelpers.createNavButton(this, 45, 520, 'BORRAR PUNTAJES', () => {
+                const resetRecords = () => {
+                    RecordsStore.clearAll();
+                    this.scene.restart();
+                };
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: '¿Borrar puntajes?',
+                        text: 'Se eliminarán todos los récords guardados en este dispositivo.',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, borrar',
+                        cancelButtonText: 'Cancelar'
+                    }).then((res) => {
+                        if (res.isConfirmed) resetRecords();
+                    });
+                } else {
+                    resetRecords();
+                }
+            }, { fontSize: '24px', fill: '#ff7043' });
         }
 
         UIHelpers.createMusicButton(this, 760, 470, 1);
