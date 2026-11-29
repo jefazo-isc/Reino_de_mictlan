@@ -4,8 +4,10 @@ class Historia1 extends Phaser.Scene {
     }
 
     init(data) {
-        globalData.score = data.score || 0;
-        globalData.selectedCharacter = data.selectedCharacter;
+        globalData.score = (data && data.score) || 0;
+        if (data && data.selectedCharacter) {
+            globalData.selectedCharacter = data.selectedCharacter;
+        }
     }
 
     preload() {
@@ -13,64 +15,59 @@ class Historia1 extends Phaser.Scene {
     }
 
     create() {
-        // Fondo centrado (con profundidad baja para que quede detrás de los demás elementos)
-        const fondo = this.add.image(400, 300, 'Historia1')
+        MobileSupport.hideControls();
+
+        this.add.image(400, 300, 'Historia1')
             .setDisplaySize(800, 600)
-            .setDepth(0); // Fondo detrás de todo
+            .setDepth(0);
 
-        // Título centrado (con profundidad para que quede sobre el fondo)
-        this.add.text(400, 50, '      Escena 1: \nCamino al Señor de la Muerte', {
-            fontSize: '40px', // Tamaño similar al de Usuario.js
-            fill: '#d97f29', // Color similar al de Usuario.js
-            fontFamily: 'Viva_Mexico_cabrones', // Fuente similar
-            strokeThickness: 5, // Borde similar
-            stroke: '#661b06', // Color del borde similar
+        this.add.text(400, 58, 'Escena 1:\nCamino al Señor de la Muerte', {
+            fontSize: '38px',
+            fill: '#d97f29',
+            fontFamily: 'Viva_Mexico_cabrones',
+            align: 'center',
+            strokeThickness: 5,
+            stroke: '#661b06',
             shadow: { offsetX: 2, offsetY: 2, color: '#000', blur: 2, fill: true }
-        }).setOrigin(0.5).setDepth(1); // Mostrar sobre el fondo
+        }).setOrigin(0.5).setDepth(1);
 
-        // Crear cuadro de texto usando Graphics (en lugar de rectangle)
         const graphics = this.add.graphics();
-        graphics.fillStyle(0x000000, 0.9); // Color y opacidad
-        graphics.fillRect(50, 390, 700, 120); // Dibujar un rectángulo
-        graphics.setDepth(2); // Mostrar sobre el fondo y título
+        graphics.fillStyle(0x000000, 0.88);
+        graphics.fillRect(50, 390, 700, 120);
+        graphics.lineStyle(2, 0xFFFFFF, 1);
+        graphics.strokeRect(50, 390, 700, 120);
+        graphics.setDepth(2);
 
-        // Añadir texto dentro del cuadro (centrado)
-        const text = this.add.text(400, 450, 
-            'Después de una vida llena de berrinches, Tzilacatzin despertó en el Mictlán después de ser arrastrado ahí por el mismo señor del inframundo, Mictlantecuhtli. Ahora emprende su viaje para regresar a su mundo.', 
+        this.add.text(400, 450,
+            'Después de una vida llena de berrinches, Tzilacatzin despertó en el Mictlán después de ser arrastrado ahí por el mismo señor del inframundo, Mictlantecuhtli. Ahora emprende su viaje para regresar a su mundo.',
             {
-                fontSize: '20px', // Tamaño similar al de Usuario.js
-                fill: '#d97f29', // Color similar al de Usuario.js
-                fontFamily: 'Mayan', // Fuente similar
+                fontSize: '20px',
+                fill: '#d97f29',
+                fontFamily: 'Mayan',
                 wordWrap: { width: 650 },
                 align: 'center',
-                strokeThickness: 3, // Borde similar
-                stroke: '#661b06' // Color del borde similar
+                strokeThickness: 3,
+                stroke: '#661b06'
             }
-        ).setOrigin(0.5).setDepth(4); // Mostrar sobre el cuadro de texto
+        ).setOrigin(0.5).setDepth(4);
 
-        // Dibujar borde alrededor del cuadro de texto
-        graphics.lineStyle(2, 0xFFFFFF, 1);
-        graphics.strokeRect(50, 390, 700, 120); // Dibujar un borde alrededor del rectángulo
-        graphics.setDepth(4); // Mostrar sobre todo lo demás
-
-        // Botón para continuar (más abajo para que no quede pegado al cuadro)
-        const continueButton = this.add.text(400, 530, 'CONTINUAR', {
-            fontSize: '30px', // Tamaño similar al de Usuario.js
-            padding: { left: 5, right: 5, top: 5, bottom: 5 },
-            fontFamily: 'Mayan', // Fuente similar
-            fill: '#d97f29', // Color similar al de Usuario.js
-            strokeThickness: 5, // Borde similar
-            stroke: '#661b06' // Color del borde similar
-        }).setOrigin(0.5).setInteractive().setDepth(5); // Mostrar sobre todo lo demás
+        const continueButton = this.add.text(400, 545, 'CONTINUAR', {
+            fontSize: '30px',
+            padding: { left: 10, right: 10, top: 6, bottom: 6 },
+            fontFamily: 'Mayan',
+            fill: '#d97f29',
+            strokeThickness: 5,
+            stroke: '#661b06'
+        }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setDepth(5);
 
         continueButton.on('pointerdown', () => {
+            MenuMusicManager.stop(this);
             this.scene.start('Level1', globalData);
         });
 
-        // Animación del botón (similar a Usuario.js)
         this.tweens.add({
             targets: continueButton,
-            alpha: 0,
+            alpha: 0.25,
             duration: 800,
             ease: 'Linear',
             yoyo: true,

@@ -1,12 +1,24 @@
-// Modificar la clase Vidas para usar globalData
 class Vidas {
-    constructor(scene, x, y) {
+    constructor(scene, x, y, initialVidas) {
         this.scene = scene;
-        this.vidas = globalData.vidas || 3; // Inicializar desde globalData
+        this.x = x;
+        this.y = y;
+        const base = initialVidas !== undefined
+            ? initialVidas
+            : (globalData.vidas !== undefined ? globalData.vidas : 3);
+        this.vidas = Math.max(0, base);
         this.iconos = [];
-        
+
+        this.renderIconos();
+        globalData.vidas = this.vidas;
+        globalData.lives = this.vidas;
+    }
+
+    renderIconos() {
+        this.iconos.forEach((icono) => icono.destroy());
+        this.iconos = [];
         for (let i = 0; i < this.vidas; i++) {
-            const vida = scene.add.image(x + i * 35, y, 'vidas').setScale(0.5);
+            const vida = this.scene.add.image(this.x + i * 35, this.y, 'vidas').setScale(0.5);
             this.iconos.push(vida);
         }
     }
@@ -14,18 +26,17 @@ class Vidas {
     vidaperdida() {
         if (this.vidas > 0) {
             this.vidas--;
-            this.iconos[this.vidas].destroy();
-            globalData.vidas = this.vidas; // Actualizar globalData
+            const icono = this.iconos[this.vidas];
+            if (icono) icono.destroy();
+            globalData.vidas = this.vidas;
+            globalData.lives = this.vidas;
         }
     }
 
     restaurarVidas() {
         this.vidas = 3;
-        this.iconos.forEach(icono => icono.destroy());
-        this.iconos = [];
-        for (let i = 0; i < this.vidas; i++) {
-            this.iconos.push(this.scene.add.image(90 + i * 35, 70, 'vidas').setScale(0.5));
-        }
+        this.renderIconos();
         globalData.vidas = this.vidas;
+        globalData.lives = this.vidas;
     }
 }

@@ -3,34 +3,36 @@ class Presentacion extends Phaser.Scene {
         super({ key: 'Presentacion' });
     }
 
+    preload() {
+        this.load.image('sky', 'assets/sky.webp');
+        this.load.audio('musicaFondo', 'assets/sonido/menuMusica.mp3');
+    }
+
     create() {
+        MobileSupport.hideControls();
         this.add.image(400, 300, 'sky');
-        
-        const musica = this.sound.add('musicaFondo', { loop: true });
-        musica.play();
-        globalData.musica = true;
-        
-        const title = this.add.text(125, 50, 'REINO DE MICTLÁN', {
+        MenuMusicManager.ensurePlaying(this);
+
+        this.add.text(400, 82, 'REINO DE MICTLÁN', {
             fontSize: '60px',
             fill: '#d97f29',
             fontFamily: 'Viva_Mexico_cabrones',
             strokeThickness: 5,
             stroke: '#661b06'
-        });
+        }).setOrigin(0.5);
 
-        const text = this.add.text(150, 520, 'Presiona cualquier tecla para continuar', {
-            fontSize: '30px',
-            fill: '#fff',
-            padding: { left: 5, right: 5, top: 5, bottom: 5 },
+        const promptLabel = globalData.isMobile
+            ? 'Toca la pantalla para continuar'
+            : 'Presiona cualquier tecla para continuar';
+
+        const text = this.add.text(400, 535, promptLabel, {
+            fontSize: '28px',
+            padding: { left: 6, right: 6, top: 6, bottom: 6 },
             fontFamily: 'Mayan',
             fill: '#d97f29',
             strokeThickness: 5,
             stroke: '#661b06'
-        });
-
-        this.input.keyboard.on('keydown', () => {
-            this.scene.start('MainMenu', globalData); //MainMenu
-        });
+        }).setOrigin(0.5);
 
         this.tweens.add({
             targets: text,
@@ -41,43 +43,20 @@ class Presentacion extends Phaser.Scene {
             repeat: -1
         });
 
-        const musicaBotton = this.add.text(640, 470, 'Musica', {
-            fontSize: '30px',
-            padding: { left: 5, right: 5, top: 5, bottom: 5 },
-            fontFamily: 'Mayan',
-            fill: '#fbc54e',
-            strokeThickness: 6,
-            stroke: '#1d0010'
-        })
-        .setInteractive()
-        .on('pointerdown', () => {
-            if (globalData.musica === true) {
-                musica.pause();
-                globalData.musica = false;
-            } else {
-                musica.resume();
-                globalData.musica = true;
-            }
-        })
-        .on('pointerover', () => {
-            this.tweens.add({
-                targets: musicaBotton,
-                alpha: 0,
-                duration: 500,
-                ease: 'Linear',
-                yoyo: true,
-                repeat: -1
+        const musicaButton = UIHelpers.createMusicButton(this, 760, 465, 1);
+
+        const advance = () => {
+            if (!this.scene.isActive()) return;
+            this.scene.start('MainMenu', globalData);
+        };
+
+        this.input.keyboard.once('keydown', advance);
+
+        if (globalData.isMobile) {
+            this.input.on('pointerdown', (pointer, currentlyOver) => {
+                if (currentlyOver && currentlyOver.includes(musicaButton)) return;
+                advance();
             });
-        })
-        .on('pointerout', () => {
-            this.tweens.killTweensOf(musicaBotton);
-            musicaBotton.alpha = 1;
-        });
-
-    }
-
-    preload() {
-        this.load.image('sky', '../assets/sky.webp');
-        this.load.audio('musicaFondo', '../assets/sonido/menuMusica.mp3');
+        }
     }
 }

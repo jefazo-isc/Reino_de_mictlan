@@ -1,33 +1,70 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Reino de Mictlán</title>
-    <script src="//cdn.jsdelivr.net/npm/phaser@3.11.0/dist/phaser.js"></script>
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/fonts/font.css">
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-
 </head>
 <body>
-    <div id="game-container"></div>
-    
+    <main id="app-shell">
+        <div id="game-stage">
+            <div id="game-container"></div>
+            <div id="mobile-alias-overlay" hidden>
+                <label class="sr-only" for="mobile-alias-input">Alias del jugador</label>
+                <input
+                    id="mobile-alias-input"
+                    type="text"
+                    maxlength="8"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="done"
+                    placeholder="4 a 8 caracteres"
+                >
+            </div>
+        </div>
+
+        <div id="mobile-controls" aria-label="Controles táctiles" hidden>
+            <div class="mobile-pad mobile-pad-left">
+                <button type="button" class="touch-btn touch-dpad" data-control="left" aria-label="Mover a la izquierda">&#9664;</button>
+                <button type="button" class="touch-btn touch-dpad" data-control="right" aria-label="Mover a la derecha">&#9654;</button>
+            </div>
+
+            <button type="button" id="btn-mobile-fullscreen" class="touch-fullscreen-btn" aria-label="Pantalla completa" hidden>&#x26F6;</button>
+
+            <div class="mobile-pad mobile-pad-right">
+                <button type="button" id="btn-mobile-attack" class="touch-btn touch-action touch-attack" data-control="attack" aria-label="Lanzar ataque" hidden>&#128293;</button>
+                <button type="button" class="touch-btn touch-action touch-jump" data-control="jump" aria-label="Saltar">&#9650;</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Utilidades y soporte móvil -->
+    <script src="js/MobileSupport.js"></script>
+    <script src="js/GameHelpers.js"></script>
+
     <!-- Escenas -->
-     <script src="js/Presentacion.js"></script>
+    <script src="js/Presentacion.js"></script>
     <script src="js/MainMenu.js"></script>
     <script src="js/Usuario.js"></script>
     <script src="js/Records.js"></script>
+    <script src="js/Instrucciones.js"></script>
     <script src="js/Creditos.js"></script>
     <script src="js/Level1.js"></script>
     <script src="js/Historia1.js"></script>
     <script src="js/Historia2.js"></script>
     <script src="js/Level2.js"></script>
     <script src="js/FinalLevel.js"></script>
-    <script src="/js/Vidas.js"></script>
-    <script src="/js/Seleccionpersonaje.js"></script>
-    <script src="/js/Puente.js"></script>
-    <script src="/js/GameOver.js"></script>
-    <script src="/js/Victoria.js"></script>
+    <script src="js/Vidas.js"></script>
+    <script src="js/Seleccionpersonaje.js"></script>
+    <script src="js/Puente.js"></script>
+    <script src="js/GameOver.js"></script>
+    <script src="js/Victoria.js"></script>
     <script src="js/config.js"></script>
 </body>
 </html>
